@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useBusinessStore } from '@/lib/store';
 import { formatINR, formatDate } from '@/lib/formatters';
 import { calculateEventFinances } from '@/lib/calculations';
+import { toast } from 'sonner';
 import {
   CalendarDays,
   TrendingUp,
@@ -290,11 +291,11 @@ export default function DashboardPage() {
     e.preventDefault();
     const amt = parseFloat(addAmount);
     if (!amt || isNaN(amt) || amt <= 0) {
-      alert('Please enter a valid positive amount.');
+      toast.error('Please enter a valid positive amount.');
       return;
     }
     if (!addDescription.trim()) {
-      alert('Please provide a brief description.');
+      toast.error('Please provide a brief description.');
       return;
     }
 
@@ -307,6 +308,7 @@ export default function DashboardPage() {
         payment_method: addMethod,
         description: addDescription.trim(),
       });
+      toast.success(`Added ${formatINR(amt)} to business balance!`);
       setIsAddMoneyOpen(false);
       setAddAmount('');
       setAddDescription('');
@@ -358,6 +360,7 @@ export default function DashboardPage() {
       if (!res.success) {
         setWithdrawError(res.error || 'Failed to complete withdrawal.');
       } else {
+        toast.success(`Withdrew ${formatINR(amt)} from business balance!`);
         setIsWithdrawOpen(false);
         setWithdrawAmount('');
         setWithdrawDescription('');
@@ -374,17 +377,18 @@ export default function DashboardPage() {
     e.preventDefault();
     const bal = parseFloat(newOpeningBalance);
     if (isNaN(bal) || bal < 0) {
-      alert('Please enter a valid opening balance amount.');
+      toast.error('Please enter a valid opening balance amount.');
       return;
     }
     if (!openingConfirmed) {
-      alert('Please confirm that you authorize this opening balance adjustment.');
+      toast.error('Please confirm that you authorize this opening balance adjustment.');
       return;
     }
 
     setIsSubmittingOpening(true);
     try {
       await updateOpeningBalance(bal);
+      toast.success(`Opening balance updated to ${formatINR(bal)}!`);
       setIsEditOpeningOpen(false);
       setOpeningConfirmed(false);
       setOpeningReason('');

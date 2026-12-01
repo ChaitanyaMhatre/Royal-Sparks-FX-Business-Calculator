@@ -15,11 +15,10 @@ import {
   Calendar,
   DollarSign,
   PlusCircle,
-  LogOut,
 } from 'lucide-react';
 
 export default function AppHeader() {
-  const { currentUser, switchUser, syncStatus, isSupabaseLive, refreshData, logout } = useBusinessStore();
+  const { currentUser, switchUser, syncStatus, syncError, isCloudSuspended, isSupabaseLive, refreshData, logout } = useBusinessStore();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
 
   return (
@@ -51,8 +50,12 @@ export default function AppHeader() {
           {/* Real-time Sync Status Indicator */}
           <button
             onClick={() => refreshData()}
-            title="Click to refresh and sync with cloud"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-surface-card border border-surface-border hover:border-gold-500/50 hover:bg-surface-elevated transition-colors cursor-pointer"
+            title={syncError || 'Click to refresh and sync with cloud'}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-surface-card border transition-colors cursor-pointer ${
+              syncStatus === 'error'
+                ? 'border-red-500/40 hover:border-red-400'
+                : 'border-surface-border hover:border-gold-500/50 hover:bg-surface-elevated'
+            }`}
           >
             {syncStatus === 'connected' && (
               <>
@@ -71,14 +74,16 @@ export default function AppHeader() {
             )}
             {syncStatus === 'offline' && (
               <>
-                <WifiOff className="w-3 h-3 text-neutral-500" />
-                <span className="text-neutral-400 hidden xs:inline text-[11px]">Offline</span>
+                <WifiOff className="w-3 h-3 text-amber-400" />
+                <span className="text-amber-300 hidden xs:inline text-[11px]">Local Only</span>
               </>
             )}
             {syncStatus === 'error' && (
               <>
                 <span className="w-2 h-2 rounded-full bg-red-500" />
-                <span className="text-red-400 hidden xs:inline text-[11px]">Sync Failed</span>
+                <span className="text-red-400 hidden xs:inline text-[11px]">
+                  {isCloudSuspended ? 'Cloud Suspended (Local Saved)' : 'Sync Failed'}
+                </span>
               </>
             )}
           </button>
@@ -122,11 +127,10 @@ export default function AppHeader() {
                 <div className="space-y-1">
                   <button
                     onClick={() => switchUser('u0000000-0000-0000-0000-000000000001')}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors ${
-                      currentUser.id === 'u0000000-0000-0000-0000-000000000001'
-                        ? 'bg-gold-500/20 text-gold-200 border border-gold-500/40'
-                        : 'hover:bg-surface-card text-neutral-300'
-                    }`}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors ${currentUser.id === 'u0000000-0000-0000-0000-000000000001'
+                      ? 'bg-gold-500/20 text-gold-200 border border-gold-500/40'
+                      : 'hover:bg-surface-card text-neutral-300'
+                      }`}
                   >
                     <div className="w-5 h-5 rounded-full bg-gold-500/30 text-gold-300 flex items-center justify-center font-bold text-[10px]">
                       1
@@ -139,11 +143,10 @@ export default function AppHeader() {
 
                   <button
                     onClick={() => switchUser('u0000000-0000-0000-0000-000000000002')}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors ${
-                      currentUser.id === 'u0000000-0000-0000-0000-000000000002'
-                        ? 'bg-gold-500/20 text-gold-200 border border-gold-500/40'
-                        : 'hover:bg-surface-card text-neutral-300'
-                    }`}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors ${currentUser.id === 'u0000000-0000-0000-0000-000000000002'
+                      ? 'bg-gold-500/20 text-gold-200 border border-gold-500/40'
+                      : 'hover:bg-surface-card text-neutral-300'
+                      }`}
                   >
                     <div className="w-5 h-5 rounded-full bg-gold-500/30 text-gold-300 flex items-center justify-center font-bold text-[10px]">
                       2
@@ -156,11 +159,10 @@ export default function AppHeader() {
 
                   <button
                     onClick={() => switchUser('u0000000-0000-0000-0000-000000000003')}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors ${
-                      currentUser.id === 'u0000000-0000-0000-0000-000000000003'
-                        ? 'bg-gold-500/20 text-gold-200 border border-gold-500/40'
-                        : 'hover:bg-surface-card text-neutral-300'
-                    }`}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors ${currentUser.id === 'u0000000-0000-0000-0000-000000000003'
+                      ? 'bg-gold-500/20 text-gold-200 border border-gold-500/40'
+                      : 'hover:bg-surface-card text-neutral-300'
+                      }`}
                   >
                     <div className="w-5 h-5 rounded-full bg-gold-500/30 text-gold-300 flex items-center justify-center font-bold text-[10px]">
                       3
@@ -171,30 +173,9 @@ export default function AppHeader() {
                     </div>
                   </button>
                 </div>
-
-                {/* Logout Option in Dropdown */}
-                <div className="pt-2 mt-2 border-t border-surface-border">
-                  <button
-                    onClick={() => logout()}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-xs text-red-400 hover:bg-red-500/10 transition-colors"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span className="font-medium">Log Out</span>
-                  </button>
-                </div>
               </div>
             )}
           </div>
-
-          {/* Quick Header Logout Button */}
-          <button
-            onClick={() => logout()}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:text-red-400 hover:bg-red-500/10 border border-surface-border hover:border-red-500/30 transition-all cursor-pointer"
-            title="Log Out of Shared Session"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline text-[11px] font-medium">Log Out</span>
-          </button>
         </div>
       </div>
     </header>
